@@ -71,6 +71,12 @@ Coordinates: everything in the controller is in screenshot pixels. The UI keeps 
 
 `actions/SystemActions` wraps every hand-off to other apps: share, open, e-mail, dial, SMS, adding a Wi-Fi network, contact insert (vCard through `FileProvider`), calendar insert, clipboard. Each returns whether an app handled it, so the overlay can close or show "no suitable app".
 
+### Web search
+
+`ui/SearchTimer` starts a search 1.2 s after the last change to a text selection. It is on hold while a finger draws, moves a handle or zooms, and any action cancels it. `actions/WebSearch` builds the DuckDuckGo address and decides what is never searched without a tap (lone links, addresses, numbers and IBANs).
+
+The results open in a Partial Custom Tab, a panel of the default browser. Browsers only honour the height when they know the calling app, so `SearchActivity`, a transparent activity in its own task, launches the tab with `startActivityForResult` and finishes with it. The overlay closes first, because its window is above activities. A browser without partial tabs shows the page full-screen.
+
 ## Tests
 
 Logic that does not need Android lives in plain Kotlin and is covered by JVM unit tests in `app/src/test`: selection rules, text reflow, layout rebuilding, entity detection and code parsing. Recognition bugs should be reproduced there with the raw OCR fragments from a real device.

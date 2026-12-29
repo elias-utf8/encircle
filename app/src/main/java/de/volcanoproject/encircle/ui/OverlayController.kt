@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.get
 import de.volcanoproject.encircle.R
 import de.volcanoproject.encircle.actions.SystemActions
+import de.volcanoproject.encircle.actions.WebSearch
 import de.volcanoproject.encircle.analysis.CodeContent
 import de.volcanoproject.encircle.analysis.DetectedCode
 import de.volcanoproject.encircle.analysis.EntityFinder
@@ -94,6 +95,7 @@ class OverlayController(context: Context, private val finish: () -> Unit) {
     private var timeout: Job? = null
     private var feedbackJob: Job? = null
     private var rescan: Job? = null
+    private val searchTimer = SearchTimer(scope, AUTO_SEARCH_DELAY_MS, ::searchSelection)
     private var pixels: Bitmap? = null
     private var rawLines: List<RawLine> = emptyList()
 
@@ -244,7 +246,7 @@ class OverlayController(context: Context, private val finish: () -> Unit) {
     }
 
     private fun clearAnalysis() {
-        analysis?.cancel(); rescan?.cancel()
+        analysis?.cancel(); rescan?.cancel(); searchTimer.cancel()
         pixels = null
         rawLines = emptyList()
         scanned.clear()
@@ -274,6 +276,7 @@ class OverlayController(context: Context, private val finish: () -> Unit) {
 
     /** Animated close; the UI calls [finishNow] when the exit animation is done. */
     fun dismiss() {
+        searchTimer.cancel()
         exiting = true
     }
 
@@ -282,6 +285,7 @@ class OverlayController(context: Context, private val finish: () -> Unit) {
     // ---------------------------------------------------------------- zoom
 
     fun onZoomStart() {
+        searchTimer.hold()
         rescan?.cancel()
         snapping = false
     }
@@ -291,6 +295,7 @@ class OverlayController(context: Context, private val finish: () -> Unit) {
     }
 
     fun onZoomEnd() {
+        searchTimer.resume()
         if (!viewport.isNearHome) {
             lookCloser()
         } else if (viewport != Viewport()) {
@@ -366,8 +371,14 @@ class OverlayController(context: Context, private val finish: () -> Unit) {
     // ---------------------------------------------------------------- gestures
 
     private fun beginDrag() {
+        searchTimer.hold()
         selectionBeforeDrag = selection
         dragging = true
+    }
+
+    private fun endDrag() {
+        dragging = false
+        if (selection !== selectionBeforeDrag) searchTimer.restart() else searchTimer.resume()
     }
 
     /** A second finger turned the stroke or handle drag into a pinch. */
@@ -404,6 +415,7 @@ class OverlayController(context: Context, private val finish: () -> Unit) {
             unit
         }
         selectRange(next, if (unit.first != unit.last && next == unit) confirm() else HapticFeedbackConstants.CLOCK_TICK)
+        searchTimer.restart()
     }
 
     fun onLongPress(view: Offset) {
@@ -411,6 +423,7 @@ class OverlayController(context: Context, private val finish: () -> Unit) {
         codeAt(p)?.let { selectCode(it, p); return }
         val w = layout.wordAt(p, dp(14f)) ?: return
         selectRange(layout.blockRange(w), HapticFeedbackConstants.LONG_PRESS)
+        searchTimer.restart()
     }
 
     private var strokeAnchor: Int? = null
@@ -444,7 +457,7 @@ class OverlayController(context: Context, private val finish: () -> Unit) {
     fun onStrokeEnd() {
         strokeActive = false
         selectAlongTrail()
-        dragging = false
+        endDrag()
     }
 
     private fun selectAlongTrail() {
@@ -561,7 +574,7 @@ class OverlayController(context: Context, private val finish: () -> Unit) {
 
     fun onHandleDragEnd() {
         fixedEnd = -1
-        dragging = false
+        endDrag()
     }
 
     // ---------------------------------------------------------------- selection helpers
@@ -635,10 +648,12 @@ class OverlayController(context: Context, private val finish: () -> Unit) {
     }
 
     fun selectAllText() {
+        searchTimer.cancel()
         if (!layout.isEmpty) selectRange(0..layout.words.lastIndex, confirm())
     }
 
     fun clearSelection() {
+        searchTimer.cancel()
         selection = Selection.None
     }
 
@@ -668,8 +683,7 @@ class OverlayController(context: Context, private val finish: () -> Unit) {
 
     private fun textActions(text: String, allSelected: Boolean): List<OverlayAction> = buildList {
         val matches = EntityFinder.findIn(text)
-        // The selection is the entity itself, ignoring punctuation around it.
-        val exact = matches.singleOrNull()?.takeIf { text.length - (it.end - it.start) <= 3 }
+        val exact = EntityFinder.only(text, matches)
         if (exact != null) {
             addAll(entityActions(exact, primary = true))
             if (exact.kind != EntityKind.Iban && text.trim() != exact.value) {
@@ -680,6 +694,7 @@ class OverlayController(context: Context, private val finish: () -> Unit) {
         }
         // A longer selection: copying comes first, the first link or address inside is offered next to it.
         add(OverlayAction(str(R.string.action_copy), R.drawable.ic_copy, primary = true) { copy(text) })
+        add(OverlayAction(str(R.string.action_search), R.drawable.ic_search) { launchExternal { SystemActions.searchWeb(context, text) } })
         (matches.firstOrNull { it.kind == EntityKind.Link } ?: matches.firstOrNull())?.let { add(entityActions(it, primary = false).first()) }
         add(OverlayAction(str(R.string.action_share), R.drawable.ic_share) { launchExternal { SystemActions.shareText(context, text) } })
         if (!allSelected) add(OverlayAction(str(R.string.action_select_all), R.drawable.ic_select_all) { selectAllText() })
@@ -763,7 +778,16 @@ class OverlayController(context: Context, private val finish: () -> Unit) {
         add(OverlayAction(str(R.string.action_share), R.drawable.ic_share) { launchExternal { SystemActions.shareText(context, c.raw) } })
     }
 
+    /** Called when the selection has rested for a moment. Codes and lone links, addresses and numbers need a tap. */
+    private fun searchSelection() {
+        val words = selection as? Selection.Words ?: return
+        val text = layout.textOf(words.ids)
+        if (exiting || selectedEntity() != null || !WebSearch.isAutomatic(text)) return
+        launchExternal { SystemActions.searchWeb(context, text) }
+    }
+
     private fun copy(text: String, sensitive: Boolean = false) {
+        searchTimer.cancel()
         SystemActions.copyText(context, text, sensitive = sensitive)
         showFeedback(str(R.string.feedback_copied))
         haptics(confirm())
@@ -771,6 +795,7 @@ class OverlayController(context: Context, private val finish: () -> Unit) {
 
     /** Starts something in another app, then closes the overlay right away. */
     private fun launchExternal(block: () -> Boolean) {
+        searchTimer.cancel()
         if (block()) finish() else showFeedback(str(R.string.feedback_no_app))
     }
 
@@ -800,6 +825,9 @@ class OverlayController(context: Context, private val finish: () -> Unit) {
     companion object {
         private const val TAG = "Overlay"
         private const val OCR_TIMEOUT_MS = 6000L
+
+        /** Long enough to tap again for the sentence or reach for a handle or button. */
+        private const val AUTO_SEARCH_DELAY_MS = 1200L
 
         /** Below this zoom, enlarging shows the engines nothing the first scan did not. */
         private const val RESCAN_ZOOM = 1.3f

@@ -3,7 +3,7 @@
 <img src="fastlane/metadata/android/de-DE/images/featureGraphic.png" alt="Encircle: markieren, kopieren, teilen. Alles bleibt auf dem Gerät." width="100%">
 
 **Circle to Search, nur ohne Suche.**
-Text, Links und Codes überall auf dem Android-Bildschirm markieren, dann kopieren, teilen oder öffnen. Alles bleibt auf dem Gerät.
+Text, Links und Codes überall auf dem Android-Bildschirm markieren, dann kopieren, teilen oder öffnen. Markierter Text wird automatisch im Web gesucht.
 
 [English](README.md)
 
@@ -11,7 +11,7 @@ Text, Links und Codes überall auf dem Android-Bildschirm markieren, dann kopier
 
 ---
 
-Encircle meldet sich als digitaler Assistent des Handys an. Beim Aufruf (Home gedrückt halten oder die Assistenten-Geste) friert es den aktuellen Bildschirm ein und lässt dich auswählen, was du brauchst, so wie bei Circle to Search. Es schickt nichts irgendwohin: keine Suche, kein Konto, keine Internet-Berechtigung.
+Encircle meldet sich als digitaler Assistent des Handys an. Beim Aufruf (Home gedrückt halten oder die Assistenten-Geste) friert es den aktuellen Bildschirm ein und lässt dich auswählen, was du brauchst, so wie bei Circle to Search. Kein Konto, keine Internet-Berechtigung. Markierter Text wird nach einem Moment bei DuckDuckGo gesucht, in einem Fenster deines Browsers; siehe [Datenschutz](docs/PRIVACY.md#web-search).
 
 ## Funktionen
 

@@ -3,7 +3,7 @@
 <img src="fastlane/metadata/android/en-US/images/featureGraphic.png" alt="Encircle: select, copy, share. Everything stays on your phone." width="100%">
 
 **Circle to Search, without the search.**
-Select text, links and codes anywhere on your Android screen, then copy, share or open them. Everything stays on your device.
+Select text, links and codes anywhere on your Android screen, then copy, share or open them. Selected text is searched on the web automatically.
 
 [![CI](https://github.com/Maxi2555/encircle/actions/workflows/ci.yml/badge.svg?branch=beta)](https://github.com/Maxi2555/encircle/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
@@ -15,7 +15,7 @@ Select text, links and codes anywhere on your Android screen, then copy, share o
 
 ---
 
-Encircle registers as your phone's digital assistant. When you invoke it (long-press home, or the assistant gesture), it freezes the current screen and lets you pick what you need, the way Circle to Search does. It never sends anything anywhere: there is no search, no account and no network permission.
+Encircle registers as your phone's digital assistant. When you invoke it (long-press home, or the assistant gesture), it freezes the current screen and lets you pick what you need, the way Circle to Search does. There is no account and no network permission. Text you select is searched on DuckDuckGo after a moment, in a panel of your browser; see [Privacy](docs/PRIVACY.md#web-search).
 
 ## Features
 

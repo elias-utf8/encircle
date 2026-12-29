@@ -11,6 +11,10 @@
     <queries>
         <package android:name="com.google.android.apps.nexuslauncher" />
         <package android:name="com.sec.android.app.launcher" />
+        <!-- Browsers that can show search results in a panel. -->
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService" />
+        </intent>
     </queries>
 
     <application
@@ -30,6 +34,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Opens web results in a browser panel. In a task of its own, so closing it leads back to the app below. -->
+        <activity
+            android:name=".SearchActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Encircle.Search" />
 
         <!-- Makes the app selectable as default digital assistant.
              The system then opens it on long-press of home or the navigation handle. -->

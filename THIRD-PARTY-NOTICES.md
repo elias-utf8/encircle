@@ -7,7 +7,7 @@ Encircle's own source code is licensed under the [Apache License 2.0](LICENSE). 
 | [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp) (`io.github.zxing-cpp:android`) | Barcode and QR code detection | Apache-2.0 |
 | [Google ML Kit Text Recognition](https://developers.google.com/ml-kit/vision/text-recognition/v2/android) (`com.google.mlkit:text-recognition`) | On-device text recognition (OCR) | Proprietary, [ML Kit Terms of Service](https://developers.google.com/ml-kit/terms) |
 | Google Play services support libraries (`com.google.android.gms:*`), Firebase components and encoders (`com.google.firebase:*`), Google Data Transport (`com.google.android.datatransport:*`), ODML image (`com.google.android.odml:image`) | Pulled in by ML Kit | Proprietary or Apache-2.0, distributed under the ML Kit terms |
-| [AndroidX](https://developer.android.com/jetpack/androidx) (Core, Activity, Lifecycle) and [Jetpack Compose](https://developer.android.com/compose) (UI, Foundation, Material 3) | User interface | Apache-2.0 |
+| [AndroidX](https://developer.android.com/jetpack/androidx) (Core, Activity, Browser, Lifecycle) and [Jetpack Compose](https://developer.android.com/compose) (UI, Foundation, Material 3) | User interface | Apache-2.0 |
 | [Kotlin standard library](https://github.com/JetBrains/kotlin), [kotlinx.coroutines](https://github.com/Kotlin/kotlinx.coroutines), kotlinx.serialization | Language runtime | Apache-2.0 |
 | [Material Design icons](https://github.com/google/material-design-icons) | Icons in `app/src/main/res/drawable` | Apache-2.0 |
 | Guava ListenableFuture, AutoValue annotations | Pulled in by AndroidX and ML Kit | Apache-2.0 |

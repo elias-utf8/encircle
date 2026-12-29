@@ -19,6 +19,7 @@ import android.provider.Settings
 import android.util.Log
 import androidx.core.content.FileProvider
 import de.volcanoproject.encircle.R
+import de.volcanoproject.encircle.SearchActivity
 import de.volcanoproject.encircle.analysis.CodeContent
 import java.io.File
 
@@ -50,6 +51,9 @@ object SystemActions {
 
     fun openUri(context: Context, uri: String): Boolean =
         launch(context, Intent(Intent.ACTION_VIEW, Uri.parse(uri)))
+
+    /** Shows web results for [text] in a panel of the browser. */
+    fun searchWeb(context: Context, text: String): Boolean = SearchActivity.start(context, WebSearch.url(text))
 
     fun email(context: Context, to: String, subject: String? = null, body: String? = null): Boolean =
         launch(

@@ -54,6 +54,10 @@ object EntityFinder {
         "zone", "club", "live", "world", "travel", "health", "bank", "art", "one", "team", "network", "systems",
     )
 
+    /** The entity [text] consists of, ignoring punctuation around it; null if there is anything else. */
+    fun only(text: String, matches: List<EntityMatch> = findIn(text)): EntityMatch? =
+        matches.singleOrNull()?.takeIf { text.length - (it.end - it.start) <= 3 }
+
     /** Every entity in [text], without overlaps, in text order. */
     fun findIn(text: String): List<EntityMatch> {
         val out = ArrayList<EntityMatch>()

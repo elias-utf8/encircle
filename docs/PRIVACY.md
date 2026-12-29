@@ -1,6 +1,6 @@
 # Privacy
 
-Encircle is built to read your screen without anything leaving your phone.
+Encircle reads your screen on your phone. **Text you select is searched on the web automatically**, through your browser (see [Web search](#web-search)).
 
 ## What Encircle can see
 
@@ -10,9 +10,9 @@ Android does not give Encircle a screenshot of apps that block screenshots (for 
 
 ## What happens with it
 
-- The screenshot and everything recognized in it stay in memory for the current session only and are discarded when the overlay closes, unless you share or copy an image (see below).
+- The screenshot and everything recognized in it stay in memory for the current session only and are discarded when the overlay closes, unless you share or copy something (see below) or it is searched on the web.
 - Text and barcode recognition run entirely on the device: ML Kit's bundled model for text, zxing-cpp for codes.
-- **Encircle has no internet permission.** ML Kit normally declares network access for usage statistics; Encircle removes it in its manifest, so no data can be sent.
+- **Encircle has no internet permission.** ML Kit normally declares network access for usage statistics; Encircle removes it in its manifest, so Encircle itself cannot send data. Web searches are sent by your browser.
 - There is no account, no analytics, no crash reporting and no advertising.
 
 ## What is stored
@@ -21,6 +21,15 @@ Android does not give Encircle a screenshot of apps that block screenshots (for 
 - When you **share or copy an image**, the picture is written to the app's private cache and handed to the app you choose through a content URI. Files older than one hour are deleted the next time Encircle opens.
 - When you **copy** text, it goes to the system clipboard. Wi-Fi passwords are marked as sensitive, so Android hides them in clipboard previews.
 
+## Web search
+
+About 1.2 seconds after you select text, Encircle hands it to your default browser, which opens the results on DuckDuckGo. **There is no confirmation. This applies to any text on the screen, including a password, a message or a name.**
+
+- The text (up to 500 characters) is part of the address, so it may also stay in your browser's history. DuckDuckGo's and your browser's privacy policies apply from there.
+- Copying, changing or clearing the selection, choosing another action or closing Encircle within that time stops the search. A changed selection starts the time again.
+- Codes, and links, e-mail addresses, phone numbers and IBANs selected on their own, are not searched automatically. When they are part of a longer selection, they are sent with it. Detection can miss one, for example when the text was misread.
+- "All text" does not search by itself. The "Search" button searches right away.
+
 ## Actions
 
-Encircle only acts when you tap an action. Opening a link, writing an e-mail, dialling, connecting to Wi-Fi or saving a contact hands the data to the respective app, and that app's own privacy policy applies from there.
+Apart from the web search, Encircle only acts when you tap an action. Opening a link, writing an e-mail, dialling, connecting to Wi-Fi or saving a contact hands the data to the respective app, and that app's own privacy policy applies from there.
